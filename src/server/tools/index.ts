@@ -8,6 +8,8 @@ import { MercuryApiClient } from '../mercury-client.js';
 import { PermissionsManager } from '../auth/permissions.js';
 import { registerPaymentTools } from './payments.js';
 import { registerRecipientTools } from './recipients.js';
+import { registerAccountTools } from './accounts.js';
+import { registerRecipientReadTools } from './recipients-read.js';
 
 /**
  * Tool metadata structure
@@ -23,25 +25,54 @@ interface ToolMetadata {
  * This is used for documentation and permission filtering
  */
 const AVAILABLE_TOOLS: ToolMetadata[] = [
+  // Account Tools (READ_ONLY)
   {
-    name: 'mercury_sendPayment',
-    description: 'Send an ACH or electronic payment to a recipient',
-    requiresPermission: 'READ_WRITE',
+    name: 'mercury_listAccounts',
+    description: 'List all Mercury accounts with balances and basic information',
+    requiresPermission: 'READ_ONLY',
   },
+  {
+    name: 'mercury_getAccount',
+    description: 'Get detailed information for a specific Mercury account',
+    requiresPermission: 'READ_ONLY',
+  },
+  {
+    name: 'mercury_getAccountBalance',
+    description: 'Get current and available balance for a Mercury account',
+    requiresPermission: 'READ_ONLY',
+  },
+  // Recipient Read Tools (READ_ONLY)
+  {
+    name: 'mercury_listRecipients',
+    description: 'List all Mercury payment recipients with basic information',
+    requiresPermission: 'READ_ONLY',
+  },
+  {
+    name: 'mercury_getRecipient',
+    description: 'Get detailed information for a specific Mercury recipient',
+    requiresPermission: 'READ_ONLY',
+  },
+  // Payment Tools
   {
     name: 'mercury_validatePayment',
     description: 'Validate payment parameters before sending',
     requiresPermission: 'READ_ONLY',
   },
   {
-    name: 'mercury_createRecipient',
-    description: 'Create a new payment recipient in Mercury',
+    name: 'mercury_sendPayment',
+    description: 'Send an ACH or electronic payment to a recipient',
     requiresPermission: 'READ_WRITE',
   },
+  // Recipient Write Tools
   {
     name: 'mercury_validateRecipient',
     description: 'Validate recipient information and check for duplicates',
     requiresPermission: 'READ_ONLY',
+  },
+  {
+    name: 'mercury_createRecipient',
+    description: 'Create a new payment recipient in Mercury',
+    requiresPermission: 'READ_WRITE',
   },
 ];
 
@@ -60,10 +91,16 @@ export function registerAllTools(
 ): void {
   console.log('Registering Mercury tools with MCP server...');
 
-  // Register payment tools
+  // Register account tools (READ_ONLY)
+  registerAccountTools(server, mercuryClient, permissions);
+
+  // Register recipient read tools (READ_ONLY)  
+  registerRecipientReadTools(server, mercuryClient, permissions);
+
+  // Register payment tools (READ_ONLY validation, READ_WRITE execution)
   registerPaymentTools(server, mercuryClient, permissions);
 
-  // Register recipient tools
+  // Register recipient write tools (READ_ONLY validation, READ_WRITE creation)
   registerRecipientTools(server, mercuryClient, permissions);
 
   // Log registered tools count based on permissions
