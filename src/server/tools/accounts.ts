@@ -8,12 +8,12 @@ import { z } from 'zod';
 import { MercuryApiClient } from '../mercury-client.js';
 import { PermissionsManager, Operation } from '../auth/permissions.js';
 import { InsufficientPermissionsError } from '../utils/errors.js';
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 
 /**
- * Tool response format for MCP
+ * Tool response format for MCP - matches CallToolResult from MCP SDK
  */
 interface ToolResponse {
+  [x: string]: unknown;
   content: Array<{
     type: 'text';
     text: string;
@@ -25,8 +25,13 @@ interface ToolResponse {
  * Account ID input schema
  */
 const AccountIdInputSchema = z.object({
-  accountId: z.string().uuid().describe('UUID of the Mercury account'),
+  accountId: z.string().describe('UUID of the Mercury account'),
 });
+
+/**
+ * Empty input schema for tools that don't require parameters
+ */
+const EmptyInputSchema = z.object({});
 
 /**
  * Handler for mercury_getAccountBalance tool
@@ -323,7 +328,7 @@ Created: ${new Date(account.createdAt).toLocaleDateString()}`
  * Register all account tools with the MCP server
  */
 export function registerAccountTools(
-  server: McpServer,
+  server: any, // Using 'any' to avoid complex MCP type imports
   mercuryClient: MercuryApiClient,
   permissions: PermissionsManager
 ): void {
@@ -351,9 +356,9 @@ export function registerAccountTools(
     {
       title: 'List Accounts',
       description: 'List all Mercury accounts with balances and basic information',
-      inputSchema: z.object({}).shape,
+      inputSchema: EmptyInputSchema.shape,
     },
-    async () => {
+    async (_input: any) => {
       return handleListAccounts(mercuryClient, permissions);
     }
   );
@@ -364,9 +369,9 @@ export function registerAccountTools(
     {
       title: 'Get Treasury Balance',
       description: 'Get treasury account balance and information',
-      inputSchema: z.object({}).shape,
+      inputSchema: EmptyInputSchema.shape,
     },
-    async () => {
+    async (_input: any) => {
       return handleGetTreasury(mercuryClient, permissions);
     }
   );
