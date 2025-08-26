@@ -207,6 +207,18 @@ export class MercuryApiClient {
   }
 
   /**
+   * Get treasury account information
+   * GET /treasury
+   */
+  public async getTreasury(): Promise<any> {
+    return this.executeWithRetry(async () => {
+      this.logRequest('GET', '/treasury');
+      const response = await this.client.get('/treasury');
+      return response.data;
+    });
+  }
+
+  /**
    * Get a specific account by ID
    * GET /account/{id}
    */

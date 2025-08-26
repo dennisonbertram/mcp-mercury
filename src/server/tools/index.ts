@@ -41,6 +41,11 @@ const AVAILABLE_TOOLS: ToolMetadata[] = [
     description: 'Get current and available balance for a Mercury account',
     requiresPermission: 'READ_ONLY',
   },
+  {
+    name: 'mercury_getTreasury',
+    description: 'Get treasury account balance and information',
+    requiresPermission: 'READ_ONLY',
+  },
   // Recipient Read Tools (READ_ONLY)
   {
     name: 'mercury_listRecipients',

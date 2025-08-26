@@ -174,6 +174,68 @@ Total Available Balance: ${totalAvailableBalance.toLocaleString('en-US', { style
 }
 
 /**
+ * Handler for mercury_getTreasury tool
+ * Gets treasury account information including balances
+ */
+export async function handleGetTreasury(
+  mercuryClient: MercuryApiClient,
+  permissions: PermissionsManager,
+): Promise<ToolResponse> {
+  try {
+    // Check permissions
+    if (!permissions.canPerform(Operation.READ_ACCOUNTS)) {
+      throw new InsufficientPermissionsError('Cannot read treasury information');
+    }
+
+    // Get treasury data
+    const response = await mercuryClient.getTreasury();
+    const treasuryData = response.accounts;
+
+    if (!treasuryData || treasuryData.length === 0) {
+      return {
+        content: [{
+          type: 'text',
+          text: 'No treasury accounts found'
+        }]
+      };
+    }
+
+    // Format treasury response
+    const treasuryAccount = treasuryData[0]; // Typically one treasury account
+    const currentBalance = treasuryAccount.currentBalance.toLocaleString('en-US', { 
+      style: 'currency', 
+      currency: 'USD' 
+    });
+    const availableBalance = treasuryAccount.availableBalance.toLocaleString('en-US', { 
+      style: 'currency', 
+      currency: 'USD' 
+    });
+
+    return {
+      content: [{
+        type: 'text',
+        text: `Treasury Account Information:
+
+ID: ${treasuryAccount.id}
+Status: ${treasuryAccount.status}
+Current Balance: ${currentBalance}
+Available Balance: ${availableBalance}
+Created: ${new Date(treasuryAccount.createdAt).toLocaleDateString()}`
+      }]
+    };
+
+  } catch (error) {
+    return {
+      content: [{
+        type: 'text',
+        text: `Failed to get treasury information: ${error instanceof Error ? error.message : 'Unknown error'}`
+      }],
+      isError: true
+    };
+  }
+}
+
+/**
  * Handler for mercury_getAccount tool
  * Gets detailed information for a specific Mercury account
  */
@@ -293,6 +355,19 @@ export function registerAccountTools(
     },
     async () => {
       return handleListAccounts(mercuryClient, permissions);
+    }
+  );
+
+  // Register mercury_getTreasury tool  
+  server.registerTool(
+    'mercury_getTreasury',
+    {
+      title: 'Get Treasury Balance',
+      description: 'Get treasury account balance and information',
+      inputSchema: z.object({}).shape,
+    },
+    async () => {
+      return handleGetTreasury(mercuryClient, permissions);
     }
   );
 
