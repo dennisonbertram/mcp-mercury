@@ -1,0 +1,24 @@
+{
+  "library": "mercury",
+  "version": "v1",
+  "lastUpdated": "3 months ago",
+  "crawlDate": "2025-08-26T14:00:00Z",
+  "sourceUrl": "https://docs.mercury.com/",
+  "baseApiUrl": "https://backend.mercury.com/api/v1",
+  "apiUrlAlternative": "https://api.mercury.com/api/v1",
+  "jobId": "67de20c8-f3d8-4cb7-8261-41828fdd3127",
+  "pagesDiscovered": 43,
+  "pagesCompleted": 22,
+  "creditsUsed": 22,
+  "contactEmail": "api@mercury.com",
+  "tokenUrl": "https://mercury.com/settings/tokens",
+  "capabilities": [
+    "Account Management",
+    "Transaction History",
+    "Payment Processing",
+    "Recipient Management",
+    "ACH Payments",
+    "Card Management",
+    "Balance Queries"
+  ]
+}
